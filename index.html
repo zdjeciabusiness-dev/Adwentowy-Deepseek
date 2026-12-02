@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>Kalendarz Adwentowy – Wyzwania</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#0b3d2e;
+    --bg2:#0f4d3a;
+    --card:#ffffff;
+    --card2:#f6f1e7;
+    --red:#b3122b;
+    --red2:#8f0d22;
+    --gold:#d4a72c;
+    --green:#1e7a4f;
+    --green2:#14603c;
+    --text:#1c2b26;
+    --muted:#6b7a74;
+    --shadow:0 10px 30px rgba(0,0,0,.25);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #14563f 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% 100%, #0a2f24 0%, transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:18px 14px 40px;
+  }
+  .app{width:100%;max-width:520px}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snow span{
+    position:absolute;top:-10px;color:#fff;opacity:.7;font-size:14px;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(360deg)}
+  }
+  .header{
+    position:relative;z-index:1;
+    text-align:center;color:#fff;margin:6px 0 16px;
+  }
+  .header h1{
+    margin:0;font-size:22px;letter-spacing:.4px;
+    text-shadow:0 2px 0 rgba(0,0,0,.2);
+  }
+  .header .sub{opacity:.8;font-size:13px;margin-top:4px}
+  .points{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:10px;padding:8px 16px;border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.2);
+    color:#fff;font-weight:700;font-size:15px;
+    backdrop-filter:blur(6px);
+  }
+  .points .star{color:var(--gold)}
+  .card{
+    position:relative;z-index:1;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 20px;
+    margin-bottom:16px;
+    border:1px solid rgba(0,0,0,.04);
+  }
+  .card.hidden{display:none}
+  h2{margin:0 0 12px;font-size:19px}
+  p.lead{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+  .btn{
+    display:block;width:100%;border:0;cursor:pointer;
+    padding:15px 18px;border-radius:14px;
+    font-size:16px;font-weight:700;color:#fff;
+    background:linear-gradient(180deg,var(--green) 0%, var(--green2) 100%);
+    box-shadow:0 6px 0 rgba(0,0,0,.18), 0 10px 20px rgba(0,0,0,.15);
+    transition:transform .06s ease, box-shadow .06s ease;
+    margin-top:10px;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .btn.red{background:linear-gradient(180deg,var(--red) 0%, var(--red2) 100%)}
+  .btn.ghost{
+    background:transparent;color:var(--green2);
+    border:2px solid var(--green2);box-shadow:none;font-weight:700;
+  }
+  .btn.ghost:active{transform:translateY(1px)}
+  .btn.small{padding:11px 14px;font-size:14px;border-radius:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .opts{display:grid;gap:10px;margin-top:6px}
+  .opt{
+    text-align:left;padding:14px 16px;border-radius:14px;
+    border:2px solid #e3e8e5;background:#fff;cursor:pointer;
+    font-size:15px;font-weight:600;color:var(--text);
+    transition:border-color .15s, background .15s;
+  }
+  .opt:active{background:#f4f7f5}
+  .opt.sel{border-color:var(--green);background:#e9f5ee}
+  .opt.good.sel{border-color:var(--green);background:#e9f5ee}
+  .opt.bad.sel{border-color:var(--red);background:#fdecee}
+  .list{display:grid;gap:10px;margin-top:8px}
+  .item{
+    display:flex;align-items:center;gap:12px;
+    padding:13px 14px;border-radius:14px;
+    background:var(--card2);border:1px solid #ece3d2;
+    cursor:pointer;transition:transform .06s, background .15s;
+  }
+  .item:active{transform:scale(.99)}
+  .item .cat{
+    flex:0 0 42px;height:42px;border-radius:12px;
+    display:grid;place-items:center;
+    font-weight:800;font-size:16px;color:#fff;
+    background:var(--red);
+  }
+  .item .txt{flex:1;font-size:13.5px;line-height:1.35}
+  .item .cost{
+    flex:0 0 auto;font-weight:800;color:var(--green2);
+    font-size:13px;background:#e2f1e7;padding:5px 9px;border-radius:999px;
+  }
+  .item.used{opacity:.4;pointer-events:none;text-decoration:line-through}
+  .cat-A .cat{background:#b3122b}
+  .cat-B .cat{background:#d4691a}
+  .cat-C .cat{background:#2a5fa8}
+  .cat-D .cat{background:#7a3fa8}
+  .cat-E .cat{background:#c92a6e}
+  .cat-F .cat{background:#1e7a4f}
+  .big-task{
+    text-align:center;padding:10px 0 4px;
+  }
+  .big-task .badge{
+    display:inline-grid;place-items:center;
+    width:78px;height:78px;border-radius:50%;
+    background:#e9f5ee;color:var(--green2);
+    font-size:30px;font-weight:900;margin-bottom:12px;
+    border:3px solid var(--green);
+    animation:pop .4s ease;
+  }
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .big-task .catname{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  .big-task .task{font-size:18px;font-weight:700;line-height:1.4;margin:8px 0 4px}
+  .big-task .meta{font-size:13px;color:var(--muted)}
+  .loader{
+    display:grid;place-items:center;gap:16px;padding:40px 0;
+  }
+  .spinner{
+    width:54px;height:54px;border-radius:50%;
+    border:5px solid #e3e8e5;border-top-color:var(--red);
+    animation:spin .9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader .txt{color:var(--muted);font-size:14px;font-weight:600}
+  .summary{background:#fbf7ee;border:1px dashed #e0d3b8;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;margin-top:10px}
+  .summary b{color:var(--green2)}
+  .ironic{background:#fff3f4;border:1px solid #f3c9d0;border-left:5px solid var(--red);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;margin-top:12px;color:#5a1420;font-style:italic}
+  .ironic .lbl{display:block;font-style:normal;font-weight:800;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .stat{background:var(--card2);border-radius:14px;padding:14px;text-align:center;border:1px solid #ece3d2}
+  .stat .n{font-size:24px;font-weight:900;color:var(--green2)}
+  .stat .l{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row .btn{margin-top:0}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:#1c2b26;color:#fff;padding:12px 18px;border-radius:12px;
+    font-size:14px;font-weight:600;opacity:0;pointer-events:none;
+    transition:opacity .25s, transform .25s;z-index:50;max-width:90%;
+    text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .footer{color:rgba(255,255,255,.6);text-align:center;font-size:12px;margin-top:8px;position:relative;z-index:1}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:relative;z-index:1}
+  .topbar .date{color:rgba(255,255,255,.85);font-size:13px;font-weight:600}
+  .link{color:#fff;text-decoration:underline;font-size:13px;opacity:.8;background:none;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+  <div class="topbar">
+    <span class="date" id="dateLabel">—</span>
+    <button class="link" id="resetBtn" title="Reset">Reset</button>
+  </div>
+
+  <div class="header">
+    <h1>🎄 Kalendarz Adwentowy</h1>
+    <div class="sub">3–27 grudnia · 60 wyzwań · A–F</div>
+    <div class="points"><span class="star">★</span> <span id="pointsLabel">105</span> pkt</div>
+  </div>
+
+  <!-- EKRAN 1: start dnia -->
+  <div class="card" id="screenStart">
+    <h2 id="startTitle">Dzień 1</h2>
+    <p class="lead" id="startLead">Witaj! Zaczynamy grudniowe wyzwania.</p>
+    <button class="btn" id="startDayBtn">Rozpocznij dzień</button>
+  </div>
+
+  <!-- EKRAN 2: pytanie czy wczorajsze udało się -->
+  <div class="card hidden" id="screenQ1">
+    <h2>Czy wczorajsze wyzwanie się udało?</h2>
+    <p class="lead" id="q1Task"></p>
+    <div class="opts" id="q1Opts"></div>
+  </div>
+
+  <!-- EKRAN 3: jak się czułem -->
+  <div class="card hidden" id="screenQ2">
+    <h2>Jak się po tym czułeś?</h2>
+    <p class="lead">Wybierz najbliższą odpowiedź.</p>
+    <div class="opts" id="q2Opts"></div>
+  </div>
+
+  <!-- EKRAN 4: podsumowanie + ironiczny komentarz -->
+  <div class="card hidden" id="screenSummary">
+    <h2>Podsumowanie</h2>
+    <div class="summary" id="summaryBox"></div>
+    <div class="ironic hidden" id="ironicBox"><span class="lbl">💬 Komentarz</span><span id="ironicText"></span></div>
+    <button class="btn" id="toTaskBtn">Dalej – wybierz zadanie</button>
+  </div>
+
+  <!-- EKRAN 5: wybór zadania -->
+  <div class="card hidden" id="screenChoose">
+    <h2>Zadanie na dziś</h2>
+    <p class="lead">Wybierz konkretne zadanie (płatne punktami) albo losowe – <b>za darmo</b>.</p>
+    <button class="btn red" id="randomBtn">🎲 Kontynuuj z losowym przydziałem</button>
+    <div style="margin:16px 0 6px;font-weight:800;color:var(--muted);font-size:13px;letter-spacing:.5px">ALBO WYBIERZ KONKRETNE:</div>
+    <div class="list" id="taskList"></div>
+  </div>
+
+  <!-- EKRAN 6: loader -->
+  <div class="card hidden" id="screenLoader">
+    <div class="loader">
+      <div class="spinner"></div>
+      <div class="txt">Przydzielam zadanie…</div>
+    </div>
+  </div>
+
+  <!-- EKRAN 7: zadanie dnia -->
+  <div class="card hidden" id="screenTask">
+    <h2>Twoje zadanie na dziś</h2>
+    <div class="big-task">
+      <div class="badge" id="taskCheck">✓</div>
+      <div class="catname" id="taskCat"></div>
+      <div class="task" id="taskText"></div>
+      <div class="meta" id="taskMeta"></div>
+    </div>
+    <button class="btn ghost small" id="changeTaskBtn">Zmień zadanie (35 pkt)</button>
+  </div>
+
+  <!-- EKRAN 8: koniec dnia / statystyki -->
+  <div class="card hidden" id="screenStats">
+    <h2>Statystyki</h2>
+    <div class="stats" id="statsGrid"></div>
+    <button class="btn" id="nextDayBtn">Zakończ dzień</button>
+  </div>
+
+  <div class="footer">PWA · dane zapisywane lokalnie na telefonie</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== DANE ================== */
+const TASKS = [
+  // A – 30 pkt
+  {id:'A1', cat:'A', cost:30, text:'Napisz kartkę świąteczną do swojej przyszłej dziewczyny. Niech będzie szczera, ciepła i naturalna.'},
+  {id:'A2', cat:'A', cost:30, text:'Wypisz 10 tematów, o których mógłbyś rozmawiać z dziewczyną podczas pierwszego spotkania.'},
+  {id:'A3', cat:'A', cost:30, text:'Napisz krótką wiadomość, w której zapraszasz koleżankę na wspólny spacer.'},
+  {id:'A4', cat:'A', cost:30, text:'Wypisz 5 cech charakteru, które chciałbyś rozwijać, aby być dobrym partnerem.'},
+  {id:'A5', cat:'A', cost:30, text:'Przygotuj 5 sposobów na rozpoczęcie rozmowy z osobą, której jeszcze dobrze nie znasz.'},
+  {id:'A6', cat:'A', cost:30, text:'Napisz przykładową odpowiedź na pytanie: „Co lubisz robić w wolnym czasie?” – tak, aby zachęcała do dalszej rozmowy.'},
+  {id:'A7', cat:'A', cost:30, text:'Wypisz 5 pytań, które pozwalają lepiej poznać drugiego człowieka, ale nie są zbyt osobiste.'},
+  {id:'A8', cat:'A', cost:30, text:'Napisz krótką wiadomość z podziękowaniem za miło spędzony czas.'},
+  {id:'A9', cat:'A', cost:30, text:'Przygotuj 3 przykładowe komplementy dotyczące charakteru, zainteresowań lub umiejętności, a nie wyglądu.'},
+  {id:'A10',cat:'A', cost:30, text:'Napisz, jak wyobrażasz sobie zdrową, wzajemną relację. Wypisz 7 jej najważniejszych elementów.'},
+  {id:'A11',cat:'A', cost:30, text:'Przygotuj 3 odpowiedzi na sytuację, w której rozmowa na chwilę się urywa – tak, żeby naturalnie ją podtrzymać.'},
+  {id:'A12',cat:'A', cost:30, text:'Napisz krótką wiadomość, w której proponujesz komuś wspólne wyjście na kawę, herbatę lub spacer – bez presji.'},
+  // B – 20 pkt
+  {id:'B1', cat:'B', cost:20, text:'Zapytaj nieznajomą osobę o godzinę.'},
+  {id:'B2', cat:'B', cost:20, text:'Zapytaj pracownika sklepu, gdzie znajdziesz konkretny produkt.'},
+  {id:'B3', cat:'B', cost:20, text:'Podziękuj komuś za drobną pomoc i nawiąż przy tym kontakt wzrokowy.'},
+  {id:'B4', cat:'B', cost:20, text:'Zapytaj sprzedawcę w piekarni, który wypiek poleca najbardziej.'},
+  {id:'B5', cat:'B', cost:20, text:'Poproś kogoś o polecenie ciekawego miejsca w okolicy.'},
+  {id:'B6', cat:'B', cost:20, text:'Zamień z pracownikiem sklepu dwa dodatkowe zdania poza samą transakcją.'},
+  {id:'B7', cat:'B', cost:20, text:'Zapytaj kogoś o drogę, nawet jeśli orientujesz się, gdzie iść.'},
+  {id:'B8', cat:'B', cost:20, text:'Podczas zakupów zadaj jedno dodatkowe pytanie dotyczące produktu.'},
+  {id:'B9', cat:'B', cost:20, text:'Rozpocznij krótką rozmowę z kimś, kogo regularnie widujesz, ale dotychczas tylko mijaliście się bez słowa.'},
+  {id:'B10',cat:'B', cost:20, text:'Powiedz komuś szczery, niezobowiązujący komplement dotyczący np. jego pomocy lub uprzejmości.'},
+  {id:'B11',cat:'B', cost:20, text:'W trakcie rozmowy z nieznajomą osobą postaraj się nie kończyć jej natychmiast po uzyskaniu odpowiedzi.'},
+  {id:'B12',cat:'B', cost:20, text:'Przeprowadź krótką, około dwuminutową rozmowę z osobą, której wcześniej nie znałeś.'},
+  // C – 30 pkt
+  {id:'C1', cat:'C', cost:30, text:'Przeprowadź rozmowę z AI, która odgrywa dziewczynę poznaną na wspólnym wydarzeniu. Spróbuj naturalnie rozpocząć znajomość.'},
+  {id:'C2', cat:'C', cost:30, text:'Przećwicz rozmowę na czacie z dziewczyną, którą znasz ze szkoły, ale dotychczas niewiele rozmawialiście.'},
+  {id:'C3', cat:'C', cost:30, text:'Poproś AI o odegranie sytuacji, w której dziewczyna odpowiada Ci krótko. Spróbuj podtrzymać rozmowę bez zasypywania jej pytaniami.'},
+  {id:'C4', cat:'C', cost:30, text:'Przeprowadź rozmowę, w której opowiadasz o swoich zainteresowaniach, a AI zadaje Ci dodatkowe pytania.'},
+  {id:'C5', cat:'C', cost:30, text:'Przećwicz zaproszenie koleżanki na wspólny spacer po szkole.'},
+  {id:'C6', cat:'C', cost:30, text:'Odegraj rozmowę, w której dziewczyna pyta Cię, jak minął dzień. Spróbuj odpowiedzieć ciekawiej niż jednym zdaniem.'},
+  {id:'C7', cat:'C', cost:30, text:'Poproś AI o odegranie dziewczyny, która ma zupełnie inne zainteresowania niż Ty. Znajdźcie wspólny temat.'},
+  {id:'C8', cat:'C', cost:30, text:'Przećwicz rozmowę, podczas której pojawia się niezręczna cisza. Spróbuj naturalnie wrócić do rozmowy.'},
+  {id:'C9', cat:'C', cost:30, text:'Odegraj sytuację, w której dziewczyna opowiada Ci o swoim hobby. Twoim zadaniem jest okazać autentyczne zainteresowanie.'},
+  {id:'C10',cat:'C', cost:30, text:'Przećwicz napisanie pierwszej wiadomości do dziewczyny, z którą niedawno się poznałeś.'},
+  {id:'C11',cat:'C', cost:30, text:'Odegraj sytuację, w której dziewczyna odmawia wspólnego wyjścia. Odpowiedz spokojnie i z szacunkiem, bez obrażania się.'},
+  {id:'C12',cat:'C', cost:30, text:'Przeprowadź z AI symulację 10-minutowej rozmowy na pierwszym spotkaniu. Niech AI oceni naturalność, zainteresowanie drugą osobą i umiejętność słuchania.'},
+  // D – 25 pkt
+  {id:'D1', cat:'D', cost:25, text:'Jeśli podczas przerwy szkolnej ktoś stoi samotnie, przywitaj się i zapytaj, jak mija dzień.'},
+  {id:'D2', cat:'D', cost:25, text:'Jeśli dziewczyna z Twojego otoczenia wspomni o interesującym wydarzeniu, zapytaj ją o szczegóły.'},
+  {id:'D3', cat:'D', cost:25, text:'Jeśli ktoś opowiada Ci o swoim weekendzie, zadaj przynajmniej jedno pytanie uzupełniające.'},
+  {id:'D4', cat:'D', cost:25, text:'Jeśli spotkasz znajomą osobę poza szkołą, sam pierwszy powiedz jej „cześć”.'},
+  {id:'D5', cat:'D', cost:25, text:'Jeśli ktoś zapyta Cię o Twoje zainteresowania, opowiedz o jednym z nich przez przynajmniej minutę.'},
+  {id:'D6', cat:'D', cost:25, text:'Jeśli dziewczyna z Twojego otoczenia ma nowy przedmiot, książkę lub gadżet, zapytaj ją, skąd go ma.'},
+  {id:'D7', cat:'D', cost:25, text:'Jeśli podczas wspólnej rozmowy pojawi się temat podróży, opowiedz o swoim ulubionym wyjeździe i zapytaj rozmówcę o jego doświadczenia.'},
+  {id:'D8', cat:'D', cost:25, text:'Jeśli ktoś opowie Ci coś zabawnego, zareaguj naturalnie i spróbuj rozwinąć temat.'},
+  {id:'D9', cat:'D', cost:25, text:'Jeśli zauważysz, że ktoś ma podobne zainteresowania do Ciebie, spróbuj znaleźć jeden wspólny temat.'},
+  {id:'D10',cat:'D', cost:25, text:'Jeśli dziewczyna z Twojego otoczenia zapyta Cię o coś, nie ograniczaj się do odpowiedzi „tak” lub „nie” – dodaj coś od siebie.'},
+  {id:'D11',cat:'D', cost:25, text:'Jeśli rozmowa z kimś dobrze się układa, nie uciekaj z niej z powodu obawy, że za chwilę zabraknie Ci tematów.'},
+  {id:'D12',cat:'D', cost:25, text:'Jeśli masz okazję dołączyć do grupowej rozmowy, w której uczestniczy również dziewczyna, włącz się naturalnie i przedstaw własną opinię.'},
+  // E – 20 pkt
+  {id:'E1', cat:'E', cost:20, text:'Uśmiechnij się naturalnie do 3 dziewczyn, z którymi mijasz się w codziennych sytuacjach, jeśli kontakt wzrokowy pojawi się samoczynnie.'},
+  {id:'E2', cat:'E', cost:20, text:'Powiedz „cześć” dziewczynie, z którą dotychczas wymieniałeś jedynie spojrzenia.'},
+  {id:'E3', cat:'E', cost:20, text:'Zadaj koleżance jedno niezobowiązujące pytanie dotyczące szkoły.'},
+  {id:'E4', cat:'E', cost:20, text:'Zapytaj dziewczynę z Twojego otoczenia, jak minął jej weekend.'},
+  {id:'E5', cat:'E', cost:20, text:'Zadaj koleżance jedno niezobowiązujące pytanie dotyczące szkoły (2).'},
+  {id:'E6', cat:'E', cost:20, text:'Rozpocznij krótką rozmowę z koleżanką na temat zbliżających się świąt.'},
+  {id:'E7', cat:'E', cost:20, text:'Jeśli masz okazję, usiądź podczas przerwy obok koleżanki i zamień z nią kilka zdań.'},
+  {id:'E8', cat:'E', cost:20, text:'Znajdź naturalną okazję, aby powiedzieć koleżance coś miłego, np. docenić jej pomysł, poczucie humoru lub pomoc.'},
+  {id:'E9', cat:'E', cost:20, text:'Jeśli masz już z jakąś dziewczyną dobry kontakt, zaproponuj jej wspólne, niezobowiązujące wyjście, np. spacer po szkole lub spotkanie w grupie.'},
+  {id:'E10',cat:'E', cost:20, text:'Jeśli masz okazję, zamień z koleżanką kilka zdań o muzyce lub filmach.'},
+  {id:'E11',cat:'E', cost:20, text:'Zapytaj koleżankę o opinię na temat czegoś neutralnego (np. miejsca, książki, serialu).'},
+  {id:'E12',cat:'E', cost:20, text:'Podziękuj koleżance za drobną pomoc i uśmiechnij się przy tym naturalnie.'},
+  // F – 30 pkt
+  {id:'F1', cat:'F', cost:30, text:'Zastanów się, co mógłbyś ulepszyć w swojej codziennej rutynie, aby stać się lepszą wersją siebie.'},
+  {id:'F2', cat:'F', cost:30, text:'Przez 5 minut ćwicz mówienie na głos o swoim dniu, tak jakbyś opowiadał o nim nowo poznanej osobie.'},
+  {id:'F3', cat:'F', cost:30, text:'Wypisz 10 rzeczy, które możesz zaoferować drugiej osobie w zdrowej relacji.'},
+  {id:'F4', cat:'F', cost:30, text:'Zastanów się, jakie sytuacje związane z rozmowami z dziewczynami wywołują u Ciebie największy stres.'},
+  {id:'F5', cat:'F', cost:30, text:'Przećwicz przed lustrem naturalne przedstawienie się i opowiedzenie kilku zdań o sobie.'},
+  {id:'F6', cat:'F', cost:30, text:'Przez jeden dzień postaraj się nie analizować nadmiernie tego, jak jesteś odbierany przez innych.'},
+  {id:'F7', cat:'F', cost:30, text:'Wypisz 5 swoich zainteresowań, o których potrafisz opowiadać z prawdziwym entuzjazmem.'},
+  {id:'F8', cat:'F', cost:30, text:'Przez 10 minut ćwicz opowiadanie krótkiej historii ze swojego życia, dbając o płynność wypowiedzi.'},
+  {id:'F9', cat:'F', cost:30, text:'Zastanów się, jak reagujesz na krytykę, odmowę lub brak zainteresowania. Przygotuj sobie zdrowe sposoby reagowania.'},
+  {id:'F10',cat:'F', cost:30, text:'Przez cały dzień zwracaj uwagę na swoją mowę ciała: naturalną postawę, kontakt wzrokowy i spokojny sposób mówienia.'},
+  {id:'F11',cat:'F', cost:30, text:'Wypisz 5 rzeczy, które sprawiają, że jesteś interesującym rozmówcą – nie muszą być wyjątkowe ani imponujące.'},
+  {id:'F12',cat:'F', cost:30, text:'Na koniec dnia napisz krótkie podsumowanie: co zrobiłeś dobrze, czego się nauczyłeś i co chciałbyś poprawić jutro.'}
+];
+
+const CAT_NAMES = {A:'A · ćwiczenia pisemne',B:'B · zadania praktyczne',C:'C · czat z AI',D:'D · zadania sytuacyjne',E:'E · lekki kontakt',F:'F · ćwiczenia z sobą'};
+const CAT_LETTERS = {A:'A',B:'B',C:'C',D:'D',E:'E',F:'F'};
+
+/* Ironczne komentarze – zawsze inne */
+const IRONIC = [
+  "I ty chcesz być w związku z dziewczyną, jak nie potrafisz nawet zamienić dwóch słów na ulicy? To może szukasz koleżanki na smsy, a nie dziewczyny?",
+  "No cóż… kolejne wyzwanie zostało na placu boju. Może następnym razem spróbujesz chociaż spojrzeć w stronę tej osoby?",
+  "Nie wyszło? Spokojnie, przecież nikt nie mówił, że będzie łatwo. Ale mówiłeś, że ci zależy…",
+  "Zero punktów, zero rozmowy, zero postępu. Ale przynajmniej wiesz, co robić dalej – powtórzyć!",
+  "Trudno. Może to wyzwanie było „za trudne”, a może po prostu wolisz scrollować niż zagadać?",
+  "Pamiętasz, że ćwiczysz po to, żeby kiedyś z kimś porozmawiać? Bo na razie to wygląda, jakbyś ćwiczył unikanie.",
+  "Twoja przyszła dziewczyna właśnie gdzieś tam czeka. A ty… cóż, może następnym razem.",
+  "Nie udało się – ale hej, przynajmniej nikt nie umarł. No chyba że ze wstydu.",
+  "Jeśli tak dalej pójdzie, to do końca grudnia zdążysz co najwyżej pomachać komuś z daleka.",
+  "Czyżby dzisiejsze wyzwanie okazało się silniejsze od ciebie? Może jutro dasz radę – albo i nie.",
+  "No i po ptakach. Ale pamiętaj: każdy „fail” to lekcja. Tylko nie zapomnij jej odrobić.",
+  "Twój wewnętrzny krytyk właśnie robi sobie przerwę. Wracaj jutro i spróbuj jeszcze raz."
+];
+
+/* ================== STAN ================== */
+const DEFAULT_STATE = {
+  day: 1,                 // dzień 1..25 (3..27 grudnia)
+  points: 105,
+  usedTaskIds: [],
+  todayTask: null,        // {id, cat, cost, text, free:bool}
+  currentStage: 'start',  // start | q1 | q2 | summary | choose | loader | task | stats
+  dayAnswers: null,       // {success, mood, yesterdayTaskText, yesterdayTaskId}
+  history: [],            // {day, taskId, success, mood, pointsEarned}
+  firstRunDate: null,
+  lastIronicIndex: -1
+};
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('adwent2024');
+    if(!raw) return {...DEFAULT_STATE, firstRunDate: new Date().toISOString().slice(0,10)};
+    const s = JSON.parse(raw);
+    return {...DEFAULT_STATE, ...s};
+  }catch(e){
+    return {...DEFAULT_STATE};
+  }
+}
+function saveState(){ localStorage.setItem('adwent2024', JSON.stringify(state)); }
+function resetAll(){
+  if(confirm('Na pewno zresetować cały postęp?')){
+    localStorage.removeItem('adwent2024');
+    location.reload();
+  }
+}
+
+/* ================== POMOCNICZE ================== */
+const $ = id => document.getElementById(id);
+function show(id){ document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden')); $(id).classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+function fmtPoints(){ $('pointsLabel').textContent = state.points; }
+function dateLabel(){
+  const d = new Date(2024,11,2 + state.day); // 3 grudnia = dzień 1
+  const dni = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+  $('dateLabel').textContent = `${d.getDate()} grudnia · ${dni[d.getDay()]}`;
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function randomIronic(){
+  let i;
+  do { i = Math.floor(Math.random()*IRONIC.length); } while (IRONIC.length>1 && i === state.lastIronicIndex);
+  state.lastIronicIndex = i;
+  return IRONIC[i];
+}
+function isUsed(id){ return state.usedTaskIds.includes(id); }
+function availableTasks(){ return TASKS.filter(t=>!isUsed(t.id)); }
+
+/* ================== SNOW ================== */
+(function makeSnow(){
+  const box = $('snow'); const chars = ['❄','❅','❆','•'];
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span');
+    s.textContent = chars[Math.floor(Math.random()*chars.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (8 + Math.random()*14) + 'px';
+    s.style.animationDuration = (7 + Math.random()*9) + 's';
+    s.style.animationDelay = (-Math.random()*15) + 's';
+    s.style.opacity = 0.3 + Math.random()*0.5;
+    box.appendChild(s);
+  }
+})();
+
+/* ================== LOGIKA DNIA ================== */
+function yesterdayTask(){
+  // ostatni wpis historii
+  return state.history.length ? state.history[state.history.length-1] : null;
+}
+
+function startDay(){
+  state.currentStage = 'q1';
+  saveState();
+  render();
+}
+
+function render(){
+  dateLabel();
+  fmtPoints();
+
+  // start
+  if(state.currentStage === 'start'){
+    $('startTitle').textContent = `Dzień ${state.day}`;
+    if(state.day === 1){
+      $('startLead').textContent = 'Witaj! Zaczynamy grudniowe wyzwania. Masz 105 punktów na start. Powodzenia!';
+    } else {
+      const y = yesterdayTask();
+      if(y){
+        $('startLead').textContent = `Wczorajsze wyzwanie: „${short(y.taskText)}”. Zaczynamy kolejny dzień!`;
+      } else {
+        $('startLead').textContent = 'Zaczynamy kolejny dzień!';
+      }
+    }
+    show('screenStart');
+    return;
+  }
+
+  // q1
+  if(state.currentStage === 'q1'){
+    const y = yesterdayTask();
+    if(!y){
+      // brak wczorajszego zadania (dzień 1) – pomiń pytania
+      state.currentStage = 'choose';
+      saveState(); render(); return;
+    }
+    $('q1Task').textContent = `Wczoraj: „${y.taskText}”`;
+    const opts = [
+      {v:'yes', label:'Tak, udało się 👍', cls:'good'},
+      {v:'partial', label:'Częściowo 🤏', cls:''},
+      {v:'no', label:'Nie, nie udało się 👎', cls:'bad'}
+    ];
+    $('q1Opts').innerHTML = opts.map(o=>`<button class="opt ${o.cls}" data-v="${o.v}">${o.label}</button>`).join('');
+    $('q1Opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      state.dayAnswers = {success: b.dataset.v, mood:null, yesterdayTaskText:y.taskText, yesterdayTaskId:y.taskId};
+      state.currentStage = 'q2'; saveState(); render();
+    });
+    show('screenQ1');
+    return;
+  }
+
+  // q2
+  if(state.currentStage === 'q2'){
+    const opts = [
+      {v:'great', label:'Świetnie 😄'},
+      {v:'ok', label:'W porządku 🙂'},
+      {v:'neutral', label:'Neutralnie 😐'},
+      {v:'awkward', label:'Trochę niezręcznie 😅'},
+      {v:'bad', label:'Słabo 😞'}
+    ];
+    $('q2Opts').innerHTML = opts.map(o=>`<button class="opt" data-v="${o.v}">${o.label}</button>`).join('');
+    $('q2Opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      state.dayAnswers.mood = b.dataset.v;
+      // punkty za wczorajsze wyzwanie
+      const success = state.dayAnswers.success;
+      const earned = success === 'yes' ? 5 : 0;
+      state.points += earned;
+      // zapis do historii
+      state.history.push({
+        day: state.day - 1,
+        taskId: state.dayAnswers.yesterdayTaskId,
+        taskText: state.dayAnswers.yesterdayTaskText,
+        success: success,
+        mood: state.dayAnswers.mood,
+        pointsEarned: earned
+      });
+      state.currentStage = 'summary'; saveState(); render();
+    });
+    show('screenQ2');
+    return;
+  }
+
+  // summary
+  if(state.currentStage === 'summary'){
+    const a = state.dayAnswers;
+    const successText = a.success === 'yes' ? 'udało się' : a.success === 'partial' ? 'częściowo się udało' : 'nie udało się';
+    const earned = a.success === 'yes' ? 5 : 0;
+    $('summaryBox').innerHTML = `
+      <p><b>Wczorajsze wyzwanie:</b> ${a.yesterdayTaskText}</p>
+      <p><b>Wynik:</b> ${successText}. <b>Punkty:</b> +${earned}</p>
+      <p style="margin-bottom:0"><b>Cel wyzwania:</b> ćwiczenie kontaktu z drugą osobą, przełamywanie bariery i budowanie naturalności w rozmowie.</p>
+    `;
+    if(a.success !== 'yes'){
+      $('ironicBox').classList.remove('hidden');
+      $('ironicText').textContent = randomIronic();
+    } else {
+      $('ironicBox').classList.add('hidden');
+    }
+    show('screenSummary');
+    return;
+  }
+
+  // choose
+  if(state.currentStage === 'choose'){
+    $('taskList').innerHTML = TASKS.map(t=>{
+      const used = isUsed(t.id);
+      return `<div class="item cat-${t.cat} ${used?'used':''}" data-id="${t.id}">
+        <div class="cat">${t.cat}</div>
+        <div class="txt">${t.text}</div>
+        <div class="cost">${t.cost} pkt</div>
+      </div>`;
+    }).join('');
+    $('taskList').querySelectorAll('.item').forEach(el=>{
+      el.onclick = ()=>{
+        const id = el.dataset.id;
+        const t = TASKS.find(x=>x.id===id);
+        if(isUsed(id)) return;
+        if(state.points < t.cost){ toast('Za mało punktów na to zadanie.'); return; }
+        if(!confirm(`Wykupić zadanie ${t.cat} za ${t.cost} pkt?`)) return;
+        state.points -= t.cost;
+        assignTask(t, false);
+      };
+    });
+    show('screenChoose');
+    return;
+  }
+
+  // loader
+  if(state.currentStage === 'loader'){
+    show('screenLoader');
+    return;
+  }
+
+  // task
+  if(state.currentStage === 'task'){
+    const t = state.todayTask;
+    if(!t){ state.currentStage='choose'; saveState(); render(); return; }
+    $('taskCat').textContent = CAT_NAMES[t.cat];
+    $('taskText').textContent = t.text;
+    $('taskMeta').textContent = t.free ? 'Przydział losowy · bezpłatny' : `Wykupione za ${t.cost} pkt`;
+    show('screenTask');
+    return;
+  }
+
+  // stats
+  if(state.currentStage === 'stats'){
+    const total = state.history.length;
+    const done = state.history.filter(h=>h.success==='yes').length;
+    const partial = state.history.filter(h=>h.success==='partial').length;
+    const failed = state.history.filter(h=>h.success==='no').length;
+    $('statsGrid').innerHTML = `
+      <div class="stat"><div class="n">${total}</div><div class="l">rozegrane dni</div></div>
+      <div class="stat"><div class="n">${done}</div><div class="l">udało się</div></div>
+      <div class="stat"><div class="n">${partial}</div><div class="l">częściowo</div></div>
+      <div class="stat"><div class="n">${failed}</div><div class="l">nie udało się</div></div>
+      <div class="stat"><div class="n">${state.points}</div><div class="l">punktów</div></div>
+      <div class="stat"><div class="n">${state.usedTaskIds.length}</div><div class="l">wykorzystanych zadań</div></div>
+    `;
+    const isLast = state.day >= 25;
+    $('nextDayBtn').textContent = isLast ? 'Zakończ kalendarz' : 'Zakończ dzień i przejdź dalej';
+    show('screenStats');
+    return;
+  }
+}
+
+function short(s){ return s.length>70 ? s.slice(0,70)+'…' : s; }
+
+/* ================== PRZYDZIAŁ ZADANIA ================== */
+function assignTask(task, free){
+  state.todayTask = {...task, free};
+  state.usedTaskIds.push(task.id);
+  state.currentStage = 'loader';
+  saveState();
+  render();
+  // loader 5-7 sekund
+  const delay = 5000 + Math.random()*2000;
+  setTimeout(()=>{
+    state.currentStage = 'task';
+    saveState();
+    render();
+  }, delay);
+}
+
+function randomAssign(){
+  const avail = availableTasks();
+  if(avail.length === 0){ toast('Wszystkie zadania zostały już wykorzystane!'); return; }
+  if(!confirm('Uwaga! Wybierasz losowe zadanie i możesz mieć przypisane każde zadanie z listy – nawet najtrudniejsze. Czy się na to zgadzasz?')){
+    return;
+  }
+  const t = avail[Math.floor(Math.random()*avail.length)];
+  assignTask(t, true);
+}
+
+function changeTask(){
+  if(state.points < 35){ toast('Za mało punktów (potrzeba 35).'); return; }
+  const avail = availableTasks();
+  if(avail.length === 0){ toast('Brak dostępnych zadań.'); return; }
+  // pokaż listę do wyboru
+  const list = avail.map(t=>`${t.cat}: ${t.text}`).join('\n\n');
+  const idx = prompt(`Wybierz numer zadania (1-${avail.length}):\n\n` + avail.map((t,i)=>`${i+1}. [${t.cat}] ${short(t.text)}`).join('\n'));
+  if(!idx) return;
+  const n = parseInt(idx,10);
+  if(isNaN(n) || n<1 || n>avail.length){ toast('Nieprawidłowy numer.'); return; }
+  if(!confirm('Zmiana zadania kosztuje 35 pkt. Kontynuować?')) return;
+  const old = state.todayTask;
+  state.points -= 35;
+  // stary task zostaje w usedTaskIds (nie może wrócić) – to zamierzone
+  const t = avail[n-1];
+  state.todayTask = {...t, free:false};
+  state.usedTaskIds.push(t.id);
+  state.currentStage = 'loader';
+  saveState(); render();
+  const delay = 5000 + Math.random()*2000;
+  setTimeout(()=>{ state.currentStage='task'; saveState(); render(); }, delay);
+}
+
+function endDay(){
+  if(state.day >= 25){
+    state.currentStage = 'stats';
+    saveState(); render();
+    toast('Koniec kalendarza! 🎄');
+    return;
+  }
+  state.day += 1;
+  state.dayAnswers = null;
+  state.todayTask = null;
+  state.currentStage = 'start';
+  saveState();
+  render();
+}
+
+/* ================== PODPIĘCIA ================== */
+$('startDayBtn').onclick = startDay;
+$('toTaskBtn').onclick = ()=>{ state.currentStage='choose'; saveState(); render(); };
+$('randomBtn').onclick = randomAssign;
+$('changeTaskBtn').onclick = changeTask;
+$('nextDayBtn').onclick = endDay;
+$('resetBtn').onclick = resetAll;
+
+/* Start */
+render();
+
+/* Rejestracja Service Workera (PWA) */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
