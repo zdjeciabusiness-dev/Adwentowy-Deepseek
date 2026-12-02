@@ -1,0 +1,19 @@
+{
+  "name": "Kalendarz Adwentowy – Wyzwania",
+  "short_name": "Adwent",
+  "description": "60 wyzwań społecznych na grudzień – kalendarz adwentowy PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b3d2e",
+  "theme_color": "#0b3d2e",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
